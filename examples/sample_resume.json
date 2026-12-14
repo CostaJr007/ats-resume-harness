@@ -1,0 +1,48 @@
+{
+  "name": "Alex Rivera",
+  "contact_parts": [
+    {"text": "Ottawa, ON"},
+    {"text": "(613) 555-0199"},
+    {"text": "alex.rivera@example.com", "url": "mailto:alex.rivera@example.com"},
+    {"text": "linkedin.com/in/alexrivera", "url": "https://linkedin.com/in/alexrivera"},
+    {"text": "github.com/alexrivera", "url": "https://github.com/alexrivera"}
+  ],
+  "section_order": ["summary", "experience", "projects", "skills", "education"],
+  "summary": [
+    "Data analyst in Ottawa, ON (B.Sc. Statistics) with 2+ years building SQL and Python reporting workflows and validating operational datasets.",
+    "Built reproducible ETL pipelines with schema checks, row quarantine, and automated CI tests."
+  ],
+  "experience": [
+    {
+      "title": "Junior Data Analyst",
+      "dates": "January 2025 - Present",
+      "company": "Northwind Logistics | Ottawa, ON",
+      "bullets": [
+        "Automated weekly SQL and Python inventory reconciliation reports, cutting manual spreadsheet checks by 50%.",
+        "Built data-quality alerts to flag duplicate shipment records before monthly executive reporting."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "Public Transit Reliability Audit",
+      "dates": "2026",
+      "links": [{"text": "github.com/alexrivera/transit-audit", "url": "https://github.com/alexrivera/transit-audit"}],
+      "bullets": [
+        "Ingested GTFS schedule and delay feeds into DuckDB and Parquet with Pandera schema validation and pytest CI."
+      ]
+    }
+  ],
+  "skills": [
+    {"category": "Data & SQL", "items": "SQL (CTEs, window functions), Python (pandas, Polars), DuckDB, PostgreSQL, Excel"},
+    {"category": "Engineering", "items": "Docker, Git/GitHub Actions CI, pytest, schema validation"}
+  ],
+  "education": [
+    {
+      "title": "Bachelor of Science, Statistics",
+      "dates": "2024",
+      "institution": "Carleton University | Ottawa, ON",
+      "details": []
+    }
+  ]
+}
