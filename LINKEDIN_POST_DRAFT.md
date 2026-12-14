@@ -1,17 +1,12 @@
-# LinkedIn Post Draft (English)
+# LinkedIn Post Draft
 
-Most people use AI to write resumes by pasting a job description into a chat box and hoping it doesn't hallucinate skills or break formatting.
+When I use AI to tailor a resume for a job posting, I don't let the model edit Word files directly or guess formatting.
 
-I treated it as a **Harness Engineering** problem instead.
-
-I built an open-source, deterministic resume & cover-letter harness that separates:
-1. **Context Grounding:** A verified `Master_Profile.md` and `Projects_Catalog.md` as the single source of truth.
-2. **Guardrails:** Explicit rules banning invented tools, private repo links, and generic "AI slop" phrasing.
-3. **Deterministic Rendering:** Structured JSON -> `python-docx` -> headless LibreOffice PDF (zero tables, zero text boxes, zero orphaned hyperlinks).
-4. **Multi-Parser ATS Gate:** `validate_ats.py` checks 100% character parity across **three** independent PDF parsers (`PyMuPDF`, `pdfplumber`, `pypdf`), embedded fonts, and zero split job blocks across page breaks.
-
-If you're building AI workflows for documents, reliability comes from the harness around the model—not just the prompt.
+I put together a small open-source setup (`ats-resume-harness`) that splits the workflow into clear steps:
+- A local profile and project catalog as the source of truth (so no tools or metrics get invented)
+- A JSON-to-DOCX/PDF generator (`python-docx` + LibreOffice headless) with no tables or text boxes
+- A validation script (`validate_ats.py`) that checks the `.docx` XML and compares extracted text across `PyMuPDF`, `pdfplumber`, and `pypdf` to make sure nothing drops characters or splits a job across pages.
 
 Repo: https://github.com/CostaJr007/ats-resume-harness
 
-#HarnessEngineering #DataEngineering #Python #AI #CareerTech #OttawaTech
+#Python #DataEngineering #ATS #Resume #OttawaTech
