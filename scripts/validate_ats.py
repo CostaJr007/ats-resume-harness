@@ -20,14 +20,60 @@ from pypdf import PdfReader
 
 PLACEHOLDER_RE = re.compile(r"\[[^\]]*(?:to be added|placeholder|todo|tbd)[^\]]*\]", re.IGNORECASE)
 ALLOWED_SYMBOL_CHARS = set("•●—–−×≈·’‘“”")
-PRIVATE_REPO_SLUGS = (
-    "/quebec-lingo",
-    "/northpayments-app",
-    "/pairs-trading-ctrader",
-    "/kolmogorov-security",
-    "/clonadortelegram",
-    "/telegram-bot-adder",
-)
+# Optional default private repo path fragments to block; override with --private-slugs slug1,slug2
+PRIVATE_REPO_SLUGS: tuple[str, ...] = ()
+MONTH_MAP = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+
+
+def parse_end_sort_key(date_str: str) -> tuple[int, int] | None:
+    """Parse end date from a resume date string for reverse-chronological validation."""
+    if not date_str:
+        return None
+    low = date_str.lower()
+    if "present" in low or "current" in low:
+        return (9999, 12)
+    parts = re.split(r"\s*[–—-]\s*|\s+to\s+", low)
+    end_part = parts[-1].strip()
+    m_year = re.search(r"\b((?:19|20)\d{2})\b", end_part)
+    if not m_year:
+        all_years = re.findall(r"\b((?:19|20)\d{2})\b", low)
+        if not all_years:
+            return None
+        year = int(all_years[-1])
+    else:
+        year = int(m_year.group(1))
+    month = 12
+    for name, num in MONTH_MAP.items():
+        if re.search(rf"\b{name}\b", end_part):
+            month = num
+            break
+    return (year, month)
+
+
+def check_reverse_chronological(payload: dict[str, Any]) -> list[str]:
+    """Ensure experience entries are ordered most-recent-first (by end date)."""
+    issues: list[str] = []
+    prev_key: tuple[int, int] | None = None
+    prev_title = ""
+    prev_dates = ""
+    for item in payload.get("experience", []):
+        dates = item.get("dates", "")
+        title = item.get("title", "")
+        key = parse_end_sort_key(dates)
+        if key is not None and prev_key is not None and key > prev_key:
+            issues.append(
+                f"Chronological order issue in experience: {title!r} ({dates}) ends after {prev_title!r} ({prev_dates})."
+            )
+        if key is not None:
+            prev_key = key
+            prev_title = title
+            prev_dates = dates
+    return issues
 EXPECTED_NPOWER_HEADINGS = [
     "PROFESSIONAL SUMMARY",
     "PROFESSIONAL EXPERIENCE",
@@ -41,7 +87,7 @@ def norm_alnum(text: str) -> str:
     return "".join(ch for ch in unicodedata.normalize("NFKC", text).lower() if ch.isalnum())
 
 
-def validate_docx(docx_path: Path) -> tuple[list[str], str]:
+def validate_docx(docx_path: Path, private_slugs: tuple[str, ...] = PRIVATE_REPO_SLUGS) -> tuple[list[str], str]:
     issues: list[str] = []
     d = docx.Document(str(docx_path))
 
@@ -82,8 +128,8 @@ def validate_docx(docx_path: Path) -> tuple[list[str], str]:
                 if rid not in xml_str:
                     issues.append(f"Orphaned hyperlink relationship {rid} -> {rel.target_ref}")
                 target_lower = str(rel.target_ref).lower()
-                for slug in PRIVATE_REPO_SLUGS:
-                    if slug in target_lower:
+                for slug in private_slugs:
+                    if slug and slug.lower() in target_lower:
                         issues.append(f"Private GitHub repository link exposed in DOCX: {rel.target_ref}")
 
     paragraphs_text = [p.text.strip() for p in d.paragraphs if p.text.strip()]
@@ -236,9 +282,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate DOCX and PDF resume for ATS readiness.")
     parser.add_argument("--docx", required=True, help="Path to .docx file.")
     parser.add_argument("--pdf", help="Path to .pdf file.")
-    parser.add_argument("--input-json", help="Optional path to source JSON payload for block-integrity and token checks.")
+    parser.add_argument("--input-json", help="Optional path to source JSON payload for block-integrity, order, and token checks.")
+    parser.add_argument("--private-slugs", default="", help="Comma-separated private repo path fragments to block (e.g. /secret-repo,/internal-tool).")
     parser.add_argument("--expected-pages", type=int, default=None, help="Expected PDF page count.")
     args = parser.parse_args()
+
+    extra_slugs = tuple(s.strip() for s in args.private_slugs.split(",") if s.strip())
+    private_slugs = PRIVATE_REPO_SLUGS + extra_slugs
 
     payload = None
     if args.input_json:
@@ -247,12 +297,15 @@ def main() -> int:
 
     all_issues: list[str] = []
     docx_path = Path(args.docx)
-    docx_issues, docx_text = validate_docx(docx_path)
+    docx_issues, docx_text = validate_docx(docx_path, private_slugs=private_slugs)
     all_issues.extend(docx_issues)
 
     if args.pdf:
         pdf_path = Path(args.pdf)
         all_issues.extend(validate_pdf(pdf_path, docx_text, args.expected_pages, payload=payload))
+
+    if payload:
+        all_issues.extend(check_reverse_chronological(payload))
 
     if all_issues:
         print("\nATS VALIDATION FAILED:")

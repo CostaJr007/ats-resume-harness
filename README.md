@@ -11,9 +11,10 @@ Scripts and workspace rules for generating single-column `.docx` and `.pdf` resu
 
 ## Checks in `validate_ats.py`
 
-- **DOCX XML:** confirms zero tables, text boxes, embedded images, headers/footers, orphaned hyperlink relationships, or private repository URLs.
+- **DOCX XML:** confirms zero tables, text boxes, embedded images, headers/footers, orphaned hyperlink relationships, or blocked private repository URLs (`--private-slugs`).
 - **PDF text parity:** extracts text using three separate libraries (`PyMuPDF`, `pdfplumber`, and `pypdf`) and fails if any parser drops characters compared to the `.docx`.
 - **Fonts & layout:** verifies embedded font streams, printable margins, contact details on page 1, and that no job or project block splits across a page break.
+- **Reverse chronological order:** verifies `experience` entries in `--input-json` are ordered most-recent-first by end date.
 
 ## Usage
 
@@ -37,8 +38,9 @@ python scripts/validate_ats.py `
 
 ## Repo layout
 
+- `.agents/skills/tailor-resume/SKILL.md` — reusable step-by-step agent skill for grounded, plain-language resume tailoring.
 - `scripts/generate_resume.py` — builds `.docx` and `.pdf` resumes (`--compact-level` `0`, `1`, or `2`).
 - `scripts/generate_cover_letter.py` — builds 1-page `.docx` and `.pdf` cover letters with matching header formatting.
-- `scripts/validate_ats.py` — runs the DOCX XML and three-parser PDF checks.
+- `scripts/validate_ats.py` — runs the DOCX XML, chronological order, and three-parser PDF checks.
 - `examples/sample_resume.json` — minimal example payload using fictional data.
-- `GEMINI.md` — sample workspace rules to prevent fabricated tools or private repo links.
+- `GEMINI.md` — sample workspace rules to prevent fabricated tools, misordered dates, or private repo links.
