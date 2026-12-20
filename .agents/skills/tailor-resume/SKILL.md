@@ -33,7 +33,7 @@ This skill standardizes how tailored resumes and cover letters are planned, grou
 
 ### 3B. Optional Tailored Cover Letter
 - Keep cover letters to 1 page using `scripts/generate_cover_letter.py`.
-- Apply the same honesty and plain-language review before export.
+- Apply the exact same honesty and plain-language review as Step 3. Avoid generic AI openers/transitions (e.g., `"This role matches how I already build: ..."`, `"Here is how my background aligns..."`), buzzwords, and self-praise — write directly like a developer sending a short, honest note.
 
 ### 4. Build Structured JSON Payload
 Create a JSON payload matching `examples/sample_resume.json` with `name`, `contact_parts`, `section_order`, `summary`, `experience`, `projects`, `skills`, and `education`.

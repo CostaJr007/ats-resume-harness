@@ -12,5 +12,5 @@ Whenever the user asks to create, tailor, update, or review a resume or cover le
    - Order `experience`, `projects`, and `education` in reverse chronological order (`Present` first, then descending by end date).
    - Never use tables, text boxes, multi-column layouts, embedded images, or headers/footers for contact info.
    - Always run `scripts/validate_ats.py` (with `--input-json`) on the generated `.docx` and `.pdf` before presenting the result.
-4. **Plain language and editorial review:**
-   - Remove promotional filler, vague claims, and generic AI phrasing while keeping accurate technical keywords.
+4. **Plain language and editorial review (resumes AND cover letters):**
+   - Remove promotional filler, vague claims, generic AI openers/transitions (e.g., "matches how I already build:", "here is how my background aligns:"), buzzwords, and unnecessary jargon in both resumes and cover letters while keeping accurate technical keywords.
